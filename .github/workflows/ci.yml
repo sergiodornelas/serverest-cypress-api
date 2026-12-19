@@ -1,0 +1,20 @@
+name: API tests
+on: push
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run API tests (Cypress)
+        uses: cypress-io/github-action@v7
+        with:
+          # Roda o lint após o npm ci e antes dos testes
+          build: npm run lint

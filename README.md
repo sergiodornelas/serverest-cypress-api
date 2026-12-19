@@ -1,5 +1,7 @@
 # 🧪 Automação de testes de API (ServeRest).
 
+[![API tests](https://github.com/sergiodornelas/serverest-cypress-api/actions/workflows/ci.yml/badge.svg)](https://github.com/sergiodornelas/serverest-cypress-api/actions/workflows/ci.yml)
+
 Projeto de automação de testes de API utilizando Cypress utilizando a aplicação
 [**ServeRest**](https://serverest.dev), uma API REST pública e gratuita que simula
 uma loja virtual, com recursos de usuários, login, produtos e carrinhos.
@@ -20,10 +22,11 @@ e os dados de teste são gerados dinamicamente com o **Faker**.
 | [Prettier](https://prettier.io/) | Formatação de código |
 | [ESLint](https://eslint.org/) + [eslint-plugin-cypress](https://github.com/cypress-io/eslint-plugin-cypress) | Análise estática e regras específicas de Cypress |
 | [Husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged) | Lint/format automáticos no pre-commit |
+| [GitHub Actions](https://docs.github.com/actions) | Integração contínua (lint + testes a cada push) |
 
 ## 📋 Pré-requisitos
 
-- [Node.js](https://nodejs.org/) (versão 18+)
+- [Node.js](https://nodejs.org/) (versão 22+, exigida pelo Cypress 16)
 - npm
 
 ## 📦 Instalação
@@ -79,8 +82,8 @@ cypress/
         └── factories.js
 ```
 
-Na raiz: `eslint.config.mjs`, `.prettierrc`, `.prettierignore` e `.husky/` (hook de
-pre-commit).
+Na raiz: `eslint.config.mjs`, `.prettierrc`, `.prettierignore`, `.husky/` (hook de
+pre-commit) e `.github/workflows/ci.yml` (pipeline de CI).
 
 ## ✅ Cobertura
 
@@ -123,3 +126,21 @@ Um **hook de pre-commit** (Husky + lint-staged) roda `eslint --fix` e `prettier 
 apenas nos arquivos `.js` em stage a cada commit. Erro de lint não corrigível bloqueia o
 commit. O Prettier usa as configurações padrão (aspas duplas, 2 espaços, 80 colunas),
 fixadas em `.prettierrc`.
+
+## 🚀 Integração contínua
+
+O workflow **API tests** (`.github/workflows/ci.yml`) roda no GitHub Actions a cada
+`push`, em qualquer branch:
+
+| Etapa | O que faz |
+|---|---|
+| Checkout | Baixa o código do repositório (`actions/checkout@v7`) |
+| Setup Node | Instala o Node.js 22 (`actions/setup-node@v7`) |
+| Run API tests (Cypress) | Via `cypress-io/github-action@v7`: instala as dependências com `npm ci`, roda `npm run lint` e executa toda a suíte em modo headless |
+
+- O job roda em `ubuntu-24.04`.
+- Se o lint ou qualquer teste falhar, o job fica vermelho e o badge no topo deste
+  README indica falha.
+- Os testes usam só a URL pública definida em `cypress.config.js`, por isso o
+  pipeline não precisa de secrets nem de `cypress.env.json`.
+- Para acompanhar as execuções, abra a aba **Actions** do repositório.
